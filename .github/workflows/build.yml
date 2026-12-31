@@ -5,7 +5,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: unzip -o *.zip
+      - name: Unpack all zip files
+        run: |
+          shopt -s nullglob
+          for f in *.zip; do
+            echo "解壓縮: $f"
+            unzip -o "$f"
+          done
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -13,8 +19,11 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.10'
-      - run: gradle build
-      - uses: actions/upload-artifact@v4
+      - name: Build with Gradle
+        run: gradle build --refresh-dependencies --no-daemon
+      - name: Upload Jar
+        if: always()
+        uses: actions/upload-artifact@v4
         with:
           name: frostmoon-jar
           path: build/libs/*.jar
