@@ -12,6 +12,8 @@ jobs:
             echo "解壓縮: $f"
             unzip -o "$f"
           done
+      - name: Fix fabric-api group id
+        run: sed -i 's/net\.fabricmc:fabric-api:/net.fabricmc.fabric-api:fabric-api:/g' build.gradle
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -20,7 +22,7 @@ jobs:
         with:
           gradle-version: '8.10'
       - name: Build with Gradle
-        run: gradle build --refresh-dependencies --no-daemon
+        run: gradle build --no-daemon
       - name: Upload Jar
         if: always()
         uses: actions/upload-artifact@v4
